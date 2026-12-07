@@ -30,7 +30,7 @@ Buchungstag;Wertstellung (Valuta);Vorgang;Kategorie;Name;Verwendungszweck;IBAN;B
 
 Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
 
-Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
+Im Vollmodus entsteht zusätzlich `<basename>_fixed.xlsx` mit drei Sheets:
 
 - `Daten`: echte Datums- und Zahlenzellen, Datum angezeigt als `TT.MM.JJJJ`,
   Betrag als Zahl mit Euro-Anzeige (`... €`); `Verwendungszweck` mit
@@ -53,13 +53,16 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 - **R6** Die Eingabedatei wird niemals überschrieben; geschrieben wird atomar.
 - **R7** Für die XLSX-Ausgabe wird `openpyxl` aus `.venv` verwendet. Die
   CSV-Erzeugung selbst benötigt nur die Standardbibliothek.
-- **R8** Bei jedem Lauf werden CSV und XLSX gemeinsam erzeugt.
+- **R8** Im Vollmodus werden CSV und XLSX gemeinsam erzeugt; im CSV-only-Modus
+  nur die CSV.
 - **R9** Die Spalte `Kategorie` steht links von `Name` und bleibt leer.
 - **R10** In der XLSX hat `Kategorie` eine Datenüberprüfung als Dropdown. Die
   Liste steht im Sheet `Kategorien` und ist dort editierbar; die Startwerte
   stehen in `fix_csv.py`. Die CSV hat keine Datenüberprüfung.
 - **R11** `setup.bat` legt bei Bedarf `.venv` an und installiert
   `requirements.txt`; der Aufruf ist wiederholbar.
+- **R12** `fix_csv.py --csv-only` und `fix-csv-lite.bat` erzeugen nur die CSV
+  und funktionieren ohne `.venv` und ohne `openpyxl`.
 
 ## Akzeptanz
 
@@ -71,6 +74,7 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
   stimmen mit Gesamtsumme und Zeilenanzahl überein.
 - Das Dropdown in `Daten!D2:D154` bietet die Werte aus `Kategorien` an.
 - `setup.bat` richtet `.venv` und `openpyxl` erfolgreich ein.
+- `fix-csv-lite.bat` erzeugt ohne `.venv` ausschließlich die CSV.
 - `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
 
 ## Bewusst weggelassen

@@ -3,12 +3,14 @@
 Reads a comdirect CSV export and writes a clean CSV plus an XLSX next to it.
 The combined ``Buchungstext`` column is split into name, purpose, IBAN and BIC.
 The CSV uses ISO dates; the XLSX contains real date and number cells and a
-second sheet with an aggregated pivot summary. The original file is never
-modified.
+second sheet with an aggregated pivot summary. With ``--csv-only`` the script
+writes only the CSV and needs nothing beyond the standard library. The original
+file is never modified.
 """
 
 from __future__ import annotations
 
+import argparse
 import codecs
 import csv
 import io
@@ -20,20 +22,11 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-try:
-    from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Font
-    from openpyxl.utils import get_column_letter
-    from openpyxl.workbook.defined_name import DefinedName
-    from openpyxl.worksheet.datavalidation import DataValidation
-except ImportError as exc:
-    raise SystemExit(
-        "openpyxl fehlt. Bitte im Projektordner ausführen:\n"
-        "  python -m venv .venv\n"
-        "  .venv\\Scripts\\python -m pip install -r requirements.txt"
-    ) from exc
-
 SUFFIX = "_fixed"
+MISSING_OPENPYXL = (
+    "openpyxl fehlt. Bitte setup.bat ausführen oder fix-csv-lite.bat "
+    "für CSV-only verwenden."
+)
 EURO_FORMAT = '#,##0.00 "€"'
 KATEGORIEN = (
     "Arzt",
@@ -190,6 +183,15 @@ def write_export(input_path: Path, rows: list[list[str]], encoding: str) -> Path
 
 
 def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Font
+        from openpyxl.utils import get_column_letter
+        from openpyxl.workbook.defined_name import DefinedName
+        from openpyxl.worksheet.datavalidation import DataValidation
+    except ImportError as exc:
+        raise RuntimeError(MISSING_OPENPYXL) from exc
+
     workbook = Workbook()
     data_sheet = workbook.active
     data_sheet.title = "Daten"
@@ -322,31 +324,68 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     return path
 
 
-def main(argv: list[str]) -> int:
-    if not argv:
-        print("Aufruf: fix_csv.py DATEI.csv [weitere.csv ...]", file=sys.stderr)
-        return 2
+def _openpyxl_available() -> bool:
+    try:
+        import openpyxl  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fix_csv.py",
+        description=(
+            "comdirect-CSV-Exporte aufbereiten: Buchungstext in Name, "
+            "Verwendungszweck, IBAN und BIC aufteilen."
+        ),
+    )
+    parser.add_argument(
+        "files",
+        nargs="+",
+        metavar="CSV",
+        help="Eine oder mehrere zu verarbeitende .csv-Dateien.",
+    )
+    parser.add_argument(
+        "--csv-only",
+        action="store_true",
+        help="Nur CSV schreiben; kein openpyxl und kein .venv nötig.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+
+    if not args.csv_only and not _openpyxl_available():
+        print(f"FEHLER: {MISSING_OPENPYXL}", file=sys.stderr)
+        return 1
 
     failures = 0
-    for argument in argv:
+    for argument in args.files:
         path = Path(argument)
         try:
             if path.suffix.casefold() != ".csv":
                 raise ValueError("Nur .csv-Dateien werden verarbeitet")
             rows, encoding = read_export(path)
             csv_path = write_export(path, rows, encoding)
-            xlsx_path = write_xlsx(csv_path.with_suffix(".xlsx"), rows)
-        except (OSError, ValueError, csv.Error, UnicodeError) as exc:
+            xlsx_path = (
+                None
+                if args.csv_only
+                else write_xlsx(csv_path.with_suffix(".xlsx"), rows)
+            )
+        except (OSError, ValueError, csv.Error, UnicodeError, RuntimeError) as exc:
             print(f"FEHLER {path}: {exc}", file=sys.stderr)
             failures += 1
         else:
-            print(
-                f"OK  {path} -> {csv_path}, {xlsx_path} "
-                f"({len(rows)} Zeilen)"
-            )
+            outputs = str(csv_path)
+            if xlsx_path is not None:
+                outputs += f", {xlsx_path}"
+            mode = ", CSV-only" if args.csv_only else ""
+            print(f"OK  {path} -> {outputs} ({len(rows)} Zeilen{mode})")
 
     return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(main())

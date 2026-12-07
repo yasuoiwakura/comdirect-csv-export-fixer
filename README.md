@@ -6,9 +6,9 @@
 ![Plattform](https://img.shields.io/badge/Plattform-Windows-0078D4?logo=windows&logoColor=white)
 
 **ComDirect-CSV-Exporte automatisch aufbereiten: die kombinierte
-`Buchungstext`-Spalte in Name, Verwendungszweck, IBAN und BIC aufteilen – als
-saubere CSV und Excel-XLSX mit echten Datums-/Zahlenwerten,
-Kategorie-Dropdown und Pivot-Auswertung.**
+`Buchungstext`-Spalte in Name, Verwendungszweck, IBAN und BIC aufteilen –
+wahlweise als schlanke CSV ohne Zusatzmodule oder als Excel-XLSX mit echten
+Datums-/Zahlenwerten, Kategorie-Dropdown und Pivot-Auswertung.**
 
 ## Das Problem mit dem ComDirect-Export
 
@@ -31,17 +31,31 @@ aggregiert werden.
 - Liest ComDirect-CSV-Exporte mit Semikolon und cp1252 oder UTF-8.
 - Entfernt Vorspann und Leerzeilen.
 - Trennt `Buchungstext` in `Name`, `Verwendungszweck`, `IBAN` und `BIC`.
-- Schreibt eine bereinigte CSV **und** eine typisierte Excel-Datei.
-- Liefert echte Datums- und Zahlenzellen statt Text für Excel und GridCraft.
+- Schreibt eine bereinigte CSV; optional zusätzlich eine typisierte Excel-Datei.
+- CSV-only funktioniert ohne `.venv`, `pip` oder `openpyxl`.
+- Liefert echte Datums- und Zahlenzellen statt Text für Excel und GridCraft
+  (Vollmodus).
 - Formatiert Beträge als Euro und aktiviert den Zeilenumbruch im
-  Verwendungszweck.
-- Ergänzt eine leere `Kategorie`-Spalte mit Dropdown.
-- Erstellt eine Pivot-Auswertung nach `Name` mit Summe und Anzahl der Umsätze.
+  Verwendungszweck (Vollmodus).
+- Ergänzt eine leere `Kategorie`-Spalte; im Vollmodus mit Dropdown.
+- Erstellt im Vollmodus eine Pivot-Auswertung nach `Name` mit Summe und Anzahl
+  der Umsätze.
 - Lässt die Originaldatei unverändert.
 
 ## Quick Start
 
 Voraussetzungen: Windows und Python 3.10+.
+
+### Nur CSV – ohne Setup
+
+```bat
+fix-csv-lite.bat "localdata\export.csv"
+```
+
+Nutzt ausschließlich die Python-Standardbibliothek: kein `.venv`, kein `pip`,
+kein `openpyxl`, keine Netzwerkverbindung. Erzeugt nur `export_fixed.csv`.
+
+### CSV + XLSX – Vollmodus
 
 ```bat
 setup.bat
@@ -58,21 +72,27 @@ python -m venv .venv
 fix-csv.bat "localdata\export.csv"
 ```
 
-Alternativ per Drag-and-drop: eine oder mehrere `.csv`-Dateien auf
-`fix-csv.bat` ziehen. Das Skript kann auch direkt aufgerufen werden:
+Beide Varianten funktionieren per Drag-and-drop: eine oder mehrere `.csv`-Dateien
+auf `fix-csv-lite.bat` bzw. `fix-csv.bat` ziehen. Direkt mit Python:
 
 ```bat
+python fix_csv.py --csv-only "localdata\export.csv"
 .venv\Scripts\python fix_csv.py "localdata\export.csv"
 ```
 
 ## Ausgabe
+
+| Modus | Einstieg | Voraussetzung | Ausgabe |
+| --- | --- | --- | --- |
+| CSV-only | `fix-csv-lite.bat` | Python 3.10+ | `export_fixed.csv` |
+| Voll | `fix-csv.bat` | `.venv` + `openpyxl` | `export_fixed.csv` + `.xlsx` |
 
 Für `localdata\export.csv` entstehen:
 
 | Datei | Inhalt |
 | --- | --- |
 | `export_fixed.csv` | Semikolon, ISO-Datum (`YYYY-MM-DD`), deutsche Beträge |
-| `export_fixed.xlsx` | Typisierte Excel-Datei mit drei Sheets |
+| `export_fixed.xlsx` | Nur im Vollmodus: typisierte Excel-Datei mit drei Sheets |
 
 Die XLSX enthält:
 
@@ -111,8 +131,9 @@ Beim erneuten Erzeugen der XLSX werden die Startwerte aus `KATEGORIEN` in
 
 | Datei | Zweck |
 | --- | --- |
-| `fix_csv.py` | Einlesen, transformieren, CSV und XLSX schreiben |
-| `fix-csv.bat` | Drag-and-drop- und CMD-Einstieg unter Windows |
+| `fix_csv.py` | Einlesen, transformieren, CSV und optional XLSX schreiben |
+| `fix-csv.bat` | Vollmodus per Drag-and-drop/CMD (nutzt `.venv`) |
+| `fix-csv-lite.bat` | CSV-only per Drag-and-drop/CMD (ohne `.venv`) |
 | `setup.bat` | Legt `.venv` an und installiert die Abhängigkeiten |
 | `requirements.txt` | Externe Abhängigkeit (`openpyxl`) |
 | `SPEC.md` | Kurze Spezifikation und Akzeptanzkriterien |
@@ -122,6 +143,7 @@ Beim erneuten Erzeugen der XLSX werden die Startwerte aus `KATEGORIEN` in
 ## Entwicklung prüfen
 
 ```bat
+python fix_csv.py --csv-only "localdata\export.csv"
 .venv\Scripts\python fix_csv.py "localdata\export.csv"
 ```
 
@@ -131,8 +153,8 @@ erzeugten Dateien.
 ## Stichworte
 
 `comdirect` · `comdirect-csv` · `csv-export` · `csv-fixer` ·
-`buchungstext-aufteilen` · `iban-bic` · `xlsx` · `openpyxl` · `excel` ·
-`pivot` · `etl` · `datenanalyse` · `python` · `windows`
+`buchungstext-aufteilen` · `iban-bic` · `csv-only` · `xlsx` · `openpyxl` ·
+`excel` · `pivot` · `etl` · `datenanalyse` · `python` · `windows`
 
 ## Lizenz
 
