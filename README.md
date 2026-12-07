@@ -1,2 +1,30 @@
 # comdirect-csv-export-fixer
-ComDirect CSV exports nutzen eine einzige Spalte für 4 Werte: Name, Verwendungszweck,  IBAN, BIC. Dieses Skript fixt es.
+
+comdirect-CSV-Exporte nutzen eine einzige Spalte für mehrere Werte. Dieses
+Skript teilt `Buchungstext` in `Name`, `Verwendungszweck`, `IBAN` und `BIC` auf
+und schreibt eine saubere CSV daneben.
+
+## Nutzung
+
+Datei(en) auf `fix-csv.bat` ziehen oder in CMD:
+
+```bat
+fix-csv.bat "localdata\export.csv"
+```
+
+Alternativ direkt mit Python:
+
+```bat
+python fix_csv.py "localdata\export.csv"
+```
+
+Ergebnis: `localdata\export_fixed.csv`
+
+Ausgabespalten:
+
+```text
+Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
+```
+
+Die Originaldatei wird nicht verändert. Es werden keine externen Pakete und
+kein `.venv` benötigt (Python 3.10+).

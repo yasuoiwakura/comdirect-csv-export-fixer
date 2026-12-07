@@ -1,0 +1,50 @@
+# Spezifikation (MVP)
+
+**Status:** umgesetzt
+**Stand:** 2026-12-07
+
+## Ziel
+
+Eine comdirect-CSV einlesen, die kombinierte Spalte `Buchungstext` in
+`Name`, `Verwendungszweck`, `IBAN` und `BIC` aufteilen und eine saubere CSV
+unter `<basename>_fixed.csv` daneben ablegen. Die Originaldatei bleibt
+unverändert.
+
+## Eingabe
+
+- comdirect-CSV mit Semikolon und cp1252 (UTF-8 wird ebenfalls erkannt).
+- Vorspann und Leerzeilen vor der Kopfzeile werden ignoriert.
+- Datenzeilen beginnen mit einem Datum `TT.MM.JJJJ`.
+- `Buchungstext` enthält Marker wie `Auftraggeber:`, `Empfänger:`,
+  `Kto/IBAN:`, `BLZ/BIC:`, `Buchungstext:` und `Ref.`.
+
+## Ausgabe
+
+`<basename>_fixed.csv`, gleiche Kodierung, Semikolon, CRLF, Spalten:
+
+```text
+Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
+```
+
+## Regeln
+
+- **R1** Nur Datenzeilen mit gültigem `Buchungstag` werden übernommen.
+- **R2** `Name` kommt aus `Auftraggeber:` oder `Empfänger:`.
+- **R3** `Verwendungszweck` kommt aus `Buchungstext:` bis vor `Ref.`.
+- **R4** `IBAN` und `BIC` werden übernommen, wenn vorhanden; sonst leer.
+- **R5** Datums- und Betragsformat werden nicht verändert.
+- **R6** Die Eingabedatei wird niemals überschrieben; geschrieben wird atomar.
+- **R7** Keine externen Python-Pakete, kein `.venv` nötig.
+
+## Akzeptanz
+
+- Eine Testdatei mit Vorspann und gemischten Umsätzen wird vollständig
+  verarbeitet; keine Datenzeile geht verloren.
+- Summe, Datumsreihenfolge, Vorgänge und Beträge bleiben identisch.
+- `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
+
+## Bewusst weggelassen
+
+- comdirect-Vorspann und `Ref.` werden nicht in die Ausgabe übernommen.
+- Keine Umformatierung von Datum, Betrag oder Währung.
+- Keine generische Unterstützung anderer Bankformate.
