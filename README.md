@@ -26,5 +26,8 @@ Ausgabespalten:
 Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
 ```
 
+Die Datumsspalten werden als ISO 8601 (`YYYY-MM-DD`) ausgegeben, z. B.
+`2025-12-31`.
+
 Die Originaldatei wird nicht verändert. Es werden keine externen Pakete und
 kein `.venv` benötigt (Python 3.10+).

@@ -1,8 +1,9 @@
 """comdirect CSV export fixer (MVP).
 
 Reads a comdirect CSV export and writes a clean copy next to it. The combined
-``Buchungstext`` column is split into name, purpose, IBAN and BIC. The original
-file is never modified. No external dependencies.
+``Buchungstext`` column is split into name, purpose, IBAN and BIC, and dates are
+written as ISO 8601 (YYYY-MM-DD). The original file is never modified. No
+external dependencies.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import os
 import re
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 SUFFIX = "_fixed"
@@ -57,6 +59,16 @@ def _search(pattern: re.Pattern[str], text: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+def _to_iso_date(value: str) -> str:
+    text = value.strip()
+    if not text:
+        return ""
+    try:
+        return datetime.strptime(text, "%d.%m.%Y").date().isoformat()
+    except ValueError:
+        raise ValueError(f"Ungültiges Datum: {text!r}") from None
+
+
 def split_buchungstext(value: str) -> tuple[str, str, str, str]:
     """Return name, purpose, IBAN and BIC from one combined cell."""
 
@@ -96,8 +108,8 @@ def read_export(path: Path) -> tuple[list[list[str]], str]:
         name, purpose, iban, bic = split_buchungstext(row[3])
         output_rows.append(
             [
-                row[0].strip(),
-                row[1].strip(),
+                _to_iso_date(row[0]),
+                _to_iso_date(row[1]),
                 row[2].strip(),
                 name,
                 purpose,

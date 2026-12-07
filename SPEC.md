@@ -26,13 +26,16 @@ unverändert.
 Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
 ```
 
+Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
+
 ## Regeln
 
 - **R1** Nur Datenzeilen mit gültigem `Buchungstag` werden übernommen.
 - **R2** `Name` kommt aus `Auftraggeber:` oder `Empfänger:`.
 - **R3** `Verwendungszweck` kommt aus `Buchungstext:` bis vor `Ref.`.
 - **R4** `IBAN` und `BIC` werden übernommen, wenn vorhanden; sonst leer.
-- **R5** Datums- und Betragsformat werden nicht verändert.
+- **R5** `Buchungstag` und `Wertstellung` werden von `TT.MM.JJJJ` nach
+  `YYYY-MM-DD` konvertiert. Beträge bleiben unverändert.
 - **R6** Die Eingabedatei wird niemals überschrieben; geschrieben wird atomar.
 - **R7** Keine externen Python-Pakete, kein `.venv` nötig.
 
@@ -40,11 +43,12 @@ Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz 
 
 - Eine Testdatei mit Vorspann und gemischten Umsätzen wird vollständig
   verarbeitet; keine Datenzeile geht verloren.
-- Summe, Datumsreihenfolge, Vorgänge und Beträge bleiben identisch.
+- Datumsreihenfolge, Vorgänge, Beträge und Summe bleiben identisch; die Daten
+  liegen als ISO-Datum vor.
 - `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
 
 ## Bewusst weggelassen
 
 - comdirect-Vorspann und `Ref.` werden nicht in die Ausgabe übernommen.
-- Keine Umformatierung von Datum, Betrag oder Währung.
+- Keine Umformatierung von Betrag oder Währung.
 - Keine generische Unterstützung anderer Bankformate.
