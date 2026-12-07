@@ -23,8 +23,10 @@ unverändert.
 `<basename>_fixed.csv`, gleiche Kodierung, Semikolon, CRLF, Spalten:
 
 ```text
-Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
+Buchungstag;Wertstellung (Valuta);Vorgang;Kategorie;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
 ```
+
+`Kategorie` wird leer ausgegeben und ist für die manuelle Pflege gedacht.
 
 Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
 
@@ -50,6 +52,7 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 - **R7** Für die XLSX-Ausgabe wird `openpyxl` aus `.venv` verwendet. Die
   CSV-Erzeugung selbst benötigt nur die Standardbibliothek.
 - **R8** Bei jedem Lauf werden CSV und XLSX gemeinsam erzeugt.
+- **R9** Die Spalte `Kategorie` steht links von `Name` und bleibt leer.
 
 ## Akzeptanz
 

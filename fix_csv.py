@@ -37,6 +37,7 @@ OUTPUT_HEADER = [
     "Buchungstag",
     "Wertstellung (Valuta)",
     "Vorgang",
+    "Kategorie",
     "Name",
     "Verwendungszweck",
     "IBAN",
@@ -135,6 +136,7 @@ def read_export(path: Path) -> tuple[list[list[str]], str]:
                 _to_iso_date(row[0]),
                 _to_iso_date(row[1]),
                 row[2].strip(),
+                "",
                 name,
                 purpose,
                 iban,
@@ -189,11 +191,12 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
                 row[4],
                 row[5],
                 row[6],
-                float(_parse_amount(row[7])),
+                row[7],
+                float(_parse_amount(row[8])),
             ]
         )
         # openpyxl doesn't auto-fit wrapped rows, so reserve enough height.
-        line_count = max(1, (len(row[4]) + 49) // 50)
+        line_count = max(1, (len(row[5]) + 49) // 50)
         if line_count > 1:
             data_sheet.row_dimensions[row_number].height = 15 * line_count
 
@@ -202,20 +205,20 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
         cell.font = header_font
     data_sheet.freeze_panes = "A2"
     data_sheet.auto_filter.ref = data_sheet.dimensions
-    for cells in data_sheet.iter_rows(min_row=2, max_col=8):
+    for cells in data_sheet.iter_rows(min_row=2, max_col=9):
         cells[0].number_format = "DD.MM.YYYY"
         cells[1].number_format = "DD.MM.YYYY"
-        cells[4].alignment = Alignment(wrap_text=True, vertical="top")
-        cells[7].number_format = EURO_FORMAT
-    for index, width in enumerate((12, 12, 24, 34, 60, 26, 14, 14), start=1):
+        cells[5].alignment = Alignment(wrap_text=True, vertical="top")
+        cells[8].number_format = EURO_FORMAT
+    for index, width in enumerate((12, 12, 24, 16, 34, 60, 26, 14, 14), start=1):
         data_sheet.column_dimensions[get_column_letter(index)].width = width
 
     group_totals: dict[str, Decimal] = {}
     group_counts: dict[str, int] = {}
     for row in rows:
-        name = row[3]
+        name = row[4]
         group_totals[name] = group_totals.get(name, Decimal("0")) + _parse_amount(
-            row[7]
+            row[8]
         )
         group_counts[name] = group_counts.get(name, 0) + 1
 

@@ -36,8 +36,9 @@ Ergebnisse:
 
 Die XLSX enthält zwei Sheets:
 
-- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`), numerischem Betrag in
-  Euro-Anzeige (`... €`) und Zeilenumbruch im `Verwendungszweck`
+- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`), leerer Spalte `Kategorie`,
+  numerischem Betrag in Euro-Anzeige (`... €`) und Zeilenumbruch im
+  `Verwendungszweck`
 - `Pivot`: aggregiert nach `Name`, mit `Summe Betrag` in Euro-Anzeige und
   `# TX` (Anzahl der Umsätze), sortiert, mit Gesamtzeile
 
