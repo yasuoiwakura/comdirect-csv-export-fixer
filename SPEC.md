@@ -31,10 +31,10 @@ Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
 Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 
 - `Daten`: echte Datums- und Zahlenzellen, Datum angezeigt als `TT.MM.JJJJ`,
-  Betrag als Zahl mit `#,##0.00`.
-- `Pivot`: aggregiert nach `Name`, Spalten `Summe Betrag` und `# TX` (Anzahl
-  der aggregierten Zeilen), sortiert, mit Gesamtzeile. Es ist eine statische
-  Aggregation als Werte, keine interaktive Excel-PivotTable.
+  Betrag als Zahl mit Euro-Anzeige (`... €`).
+- `Pivot`: aggregiert nach `Name`, Spalten `Summe Betrag` (Euro-Anzeige) und
+  `# TX` (Anzahl der aggregierten Zeilen), sortiert, mit Gesamtzeile. Es ist
+  eine statische Aggregation als Werte, keine interaktive Excel-PivotTable.
 
 ## Regeln
 
@@ -43,7 +43,8 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 - **R3** `Verwendungszweck` kommt aus `Buchungstext:` bis vor `Ref.`.
 - **R4** `IBAN` und `BIC` werden übernommen, wenn vorhanden; sonst leer.
 - **R5** `Buchungstag` und `Wertstellung` werden von `TT.MM.JJJJ` nach
-  `YYYY-MM-DD` konvertiert. Beträge bleiben unverändert.
+  `YYYY-MM-DD` konvertiert. Beträge bleiben als Wert unverändert; in der XLSX
+  werden sie als Euro angezeigt. Die CSV enthält weiterhin reine Zahlen.
 - **R6** Die Eingabedatei wird niemals überschrieben; geschrieben wird atomar.
 - **R7** Für die XLSX-Ausgabe wird `openpyxl` aus `.venv` verwendet. Die
   CSV-Erzeugung selbst benötigt nur die Standardbibliothek.

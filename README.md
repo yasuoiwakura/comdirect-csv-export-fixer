@@ -36,8 +36,9 @@ Ergebnisse:
 
 Die XLSX enthält zwei Sheets:
 
-- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`) und numerischem Betrag
-- `Pivot`: aggregiert nach `Name`, mit `Summe Betrag` und `# TX`
-  (Anzahl der Umsätze), sortiert, mit Gesamtzeile
+- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`) und numerischem Betrag in
+  Euro-Anzeige (`... €`)
+- `Pivot`: aggregiert nach `Name`, mit `Summe Betrag` in Euro-Anzeige und
+  `# TX` (Anzahl der Umsätze), sortiert, mit Gesamtzeile
 
 Die Originaldatei wird nicht verändert. Benötigt Python 3.10+ und `openpyxl`.

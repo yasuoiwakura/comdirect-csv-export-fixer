@@ -32,6 +32,7 @@ except ImportError as exc:
     ) from exc
 
 SUFFIX = "_fixed"
+EURO_FORMAT = '#,##0.00 "€"'
 OUTPUT_HEADER = [
     "Buchungstag",
     "Wertstellung (Valuta)",
@@ -200,7 +201,7 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     for cells in data_sheet.iter_rows(min_row=2, max_col=8):
         cells[0].number_format = "DD.MM.YYYY"
         cells[1].number_format = "DD.MM.YYYY"
-        cells[7].number_format = "#,##0.00"
+        cells[7].number_format = EURO_FORMAT
     for index, width in enumerate((12, 12, 24, 34, 60, 26, 14, 14), start=1):
         data_sheet.column_dimensions[get_column_letter(index)].width = width
 
@@ -240,12 +241,12 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     for cells in pivot_sheet.iter_rows(
         min_row=2, max_row=last_data_row, min_col=2, max_col=2
     ):
-        cells[0].number_format = "#,##0.00"
+        cells[0].number_format = EURO_FORMAT
     for cells in pivot_sheet.iter_rows(
         min_row=2, max_row=last_data_row, min_col=3, max_col=3
     ):
         cells[0].number_format = "0"
-    pivot_sheet.cell(row=total_row, column=2).number_format = "#,##0.00"
+    pivot_sheet.cell(row=total_row, column=2).number_format = EURO_FORMAT
     pivot_sheet.cell(row=total_row, column=3).number_format = "0"
     pivot_sheet.column_dimensions["A"].width = 34
     pivot_sheet.column_dimensions["B"].width = 16
