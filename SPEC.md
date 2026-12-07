@@ -32,9 +32,9 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 
 - `Daten`: echte Datums- und Zahlenzellen, Datum angezeigt als `TT.MM.JJJJ`,
   Betrag als Zahl mit `#,##0.00`.
-- `Pivot`: aggregiert nach `Name` und dann `Verwendungszweck`, Summe Betrag,
-  sortiert, mit Gesamtzeile. Es ist eine statische Aggregation als Werte, keine
-  interaktive Excel-PivotTable.
+- `Pivot`: aggregiert nach `Name`, Spalten `Summe Betrag` und `# TX` (Anzahl
+  der aggregierten Zeilen), sortiert, mit Gesamtzeile. Es ist eine statische
+  Aggregation als Werte, keine interaktive Excel-PivotTable.
 
 ## Regeln
 
@@ -55,8 +55,8 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
   verarbeitet; keine Datenzeile geht verloren.
 - Datumsreihenfolge, Vorgänge, Beträge und Summe bleiben identisch; die CSV
   enthält ISO-Datumswerte.
-- Die XLSX enthält echte Datums- und Zahlenzellen; die Pivot-Summen stimmen mit
-  der Gesamtsumme überein.
+- Die XLSX enthält echte Datums- und Zahlenzellen; Pivot-Summe und `# TX`
+  stimmen mit Gesamtsumme und Zeilenanzahl überein.
 - `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
 
 ## Bewusst weggelassen

@@ -204,38 +204,52 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     for index, width in enumerate((12, 12, 24, 34, 60, 26, 14, 14), start=1):
         data_sheet.column_dimensions[get_column_letter(index)].width = width
 
-    totals: dict[tuple[str, str], Decimal] = {}
+    group_totals: dict[str, Decimal] = {}
+    group_counts: dict[str, int] = {}
     for row in rows:
-        key = (row[3], row[4])
-        totals[key] = totals.get(key, Decimal("0")) + _parse_amount(row[7])
+        name = row[3]
+        group_totals[name] = group_totals.get(name, Decimal("0")) + _parse_amount(
+            row[7]
+        )
+        group_counts[name] = group_counts.get(name, 0) + 1
 
     pivot_sheet = workbook.create_sheet("Pivot")
-    pivot_sheet.append(["Name", "Verwendungszweck", "Summe Betrag"])
+    pivot_sheet.append(["Name", "Summe Betrag", "# TX"])
     for cell in pivot_sheet[1]:
         cell.font = header_font
 
-    for (name, purpose), total in sorted(
-        totals.items(),
-        key=lambda item: (item[0][0].casefold(), item[0][1].casefold()),
-    ):
-        pivot_sheet.append([name, purpose, float(total)])
+    for name in sorted(group_totals, key=str.casefold):
+        pivot_sheet.append(
+            [name, float(group_totals[name]), group_counts[name]]
+        )
 
-    last_data_row = 1 + len(totals)
+    last_data_row = 1 + len(group_totals)
     total_row = last_data_row + 1
-    pivot_sheet.append(["Gesamt", "", float(sum(totals.values(), Decimal("0")))])
+    pivot_sheet.append(
+        [
+            "Gesamt",
+            float(sum(group_totals.values(), Decimal("0"))),
+            sum(group_counts.values()),
+        ]
+    )
     for cell in pivot_sheet[total_row]:
         cell.font = header_font
 
     pivot_sheet.freeze_panes = "A2"
     pivot_sheet.auto_filter.ref = f"A1:C{last_data_row}"
     for cells in pivot_sheet.iter_rows(
-        min_row=2, max_row=last_data_row, min_col=3, max_col=3
+        min_row=2, max_row=last_data_row, min_col=2, max_col=2
     ):
         cells[0].number_format = "#,##0.00"
-    pivot_sheet.cell(row=total_row, column=3).number_format = "#,##0.00"
+    for cells in pivot_sheet.iter_rows(
+        min_row=2, max_row=last_data_row, min_col=3, max_col=3
+    ):
+        cells[0].number_format = "0"
+    pivot_sheet.cell(row=total_row, column=2).number_format = "#,##0.00"
+    pivot_sheet.cell(row=total_row, column=3).number_format = "0"
     pivot_sheet.column_dimensions["A"].width = 34
-    pivot_sheet.column_dimensions["B"].width = 70
-    pivot_sheet.column_dimensions["C"].width = 16
+    pivot_sheet.column_dimensions["B"].width = 16
+    pivot_sheet.column_dimensions["C"].width = 10
 
     fd, temporary_path = tempfile.mkstemp(
         prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
