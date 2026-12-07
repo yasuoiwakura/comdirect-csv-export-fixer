@@ -31,7 +31,8 @@ Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
 Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 
 - `Daten`: echte Datums- und Zahlenzellen, Datum angezeigt als `TT.MM.JJJJ`,
-  Betrag als Zahl mit Euro-Anzeige (`... €`).
+  Betrag als Zahl mit Euro-Anzeige (`... €`); `Verwendungszweck` mit
+  aktiviertem Zeilenumbruch und angepasster Zeilenhöhe.
 - `Pivot`: aggregiert nach `Name`, Spalten `Summe Betrag` (Euro-Anzeige) und
   `# TX` (Anzahl der aggregierten Zeilen), sortiert, mit Gesamtzeile. Es ist
   eine statische Aggregation als Werte, keine interaktive Excel-PivotTable.

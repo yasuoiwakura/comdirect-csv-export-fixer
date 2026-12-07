@@ -22,7 +22,7 @@ from pathlib import Path
 
 try:
     from openpyxl import Workbook
-    from openpyxl.styles import Font
+    from openpyxl.styles import Alignment, Font
     from openpyxl.utils import get_column_letter
 except ImportError as exc:
     raise SystemExit(
@@ -179,7 +179,7 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     data_sheet.title = "Daten"
     data_sheet.append(OUTPUT_HEADER)
 
-    for row in rows:
+    for row_number, row in enumerate(rows, start=2):
         data_sheet.append(
             [
                 date.fromisoformat(row[0]),
@@ -192,6 +192,10 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
                 float(_parse_amount(row[7])),
             ]
         )
+        # openpyxl doesn't auto-fit wrapped rows, so reserve enough height.
+        line_count = max(1, (len(row[4]) + 49) // 50)
+        if line_count > 1:
+            data_sheet.row_dimensions[row_number].height = 15 * line_count
 
     header_font = Font(bold=True)
     for cell in data_sheet[1]:
@@ -201,6 +205,7 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     for cells in data_sheet.iter_rows(min_row=2, max_col=8):
         cells[0].number_format = "DD.MM.YYYY"
         cells[1].number_format = "DD.MM.YYYY"
+        cells[4].alignment = Alignment(wrap_text=True, vertical="top")
         cells[7].number_format = EURO_FORMAT
     for index, width in enumerate((12, 12, 24, 34, 60, 26, 14, 14), start=1):
         data_sheet.column_dimensions[get_column_letter(index)].width = width
