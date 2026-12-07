@@ -58,6 +58,8 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 - **R10** In der XLSX hat `Kategorie` eine Datenüberprüfung als Dropdown. Die
   Liste steht im Sheet `Kategorien` und ist dort editierbar; die Startwerte
   stehen in `fix_csv.py`. Die CSV hat keine Datenüberprüfung.
+- **R11** `setup.bat` legt bei Bedarf `.venv` an und installiert
+  `requirements.txt`; der Aufruf ist wiederholbar.
 
 ## Akzeptanz
 
@@ -68,6 +70,7 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 - Die XLSX enthält echte Datums- und Zahlenzellen; Pivot-Summe und `# TX`
   stimmen mit Gesamtsumme und Zeilenanzahl überein.
 - Das Dropdown in `Daten!D2:D154` bietet die Werte aus `Kategorien` an.
+- `setup.bat` richtet `.venv` und `openpyxl` erfolgreich ein.
 - `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
 
 ## Bewusst weggelassen

@@ -41,8 +41,16 @@ aggregiert werden.
 
 ## Quick Start
 
-Voraussetzungen: Windows, Python 3.10+ und `openpyxl` (wird über
-`requirements.txt` installiert).
+Voraussetzungen: Windows und Python 3.10+.
+
+```bat
+setup.bat
+fix-csv.bat "localdata\export.csv"
+```
+
+`setup.bat` legt `.venv` an und installiert `openpyxl` aus
+`requirements.txt`. Der Schritt ist idempotent und kann erneut ausgeführt
+werden. Manuell geht es auch:
 
 ```bat
 python -m venv .venv
@@ -105,6 +113,7 @@ Beim erneuten Erzeugen der XLSX werden die Startwerte aus `KATEGORIEN` in
 | --- | --- |
 | `fix_csv.py` | Einlesen, transformieren, CSV und XLSX schreiben |
 | `fix-csv.bat` | Drag-and-drop- und CMD-Einstieg unter Windows |
+| `setup.bat` | Legt `.venv` an und installiert die Abhängigkeiten |
 | `requirements.txt` | Externe Abhängigkeit (`openpyxl`) |
 | `SPEC.md` | Kurze Spezifikation und Akzeptanzkriterien |
 | `AGENTS.md` | Projektregeln, u. a. keine Git-Schreibbefehle |
