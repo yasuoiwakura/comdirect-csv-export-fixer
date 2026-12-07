@@ -38,6 +38,8 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
 - `Pivot`: aggregiert nach `Name`, Spalten `Summe Betrag` (Euro-Anzeige) und
   `# TX` (Anzahl der aggregierten Zeilen), sortiert, mit Gesamtzeile. Es ist
   eine statische Aggregation als Werte, keine interaktive Excel-PivotTable.
+- `Kategorien`: editierbare Werteliste für die Datenüberprüfung (Dropdown) in
+  `Daten!D2:D154`.
 
 ## Regeln
 
@@ -53,6 +55,9 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
   CSV-Erzeugung selbst benötigt nur die Standardbibliothek.
 - **R8** Bei jedem Lauf werden CSV und XLSX gemeinsam erzeugt.
 - **R9** Die Spalte `Kategorie` steht links von `Name` und bleibt leer.
+- **R10** In der XLSX hat `Kategorie` eine Datenüberprüfung als Dropdown. Die
+  Liste steht im Sheet `Kategorien` und ist dort editierbar; die Startwerte
+  stehen in `fix_csv.py`. Die CSV hat keine Datenüberprüfung.
 
 ## Akzeptanz
 
@@ -62,6 +67,7 @@ Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
   enthält ISO-Datumswerte.
 - Die XLSX enthält echte Datums- und Zahlenzellen; Pivot-Summe und `# TX`
   stimmen mit Gesamtsumme und Zeilenanzahl überein.
+- Das Dropdown in `Daten!D2:D154` bietet die Werte aus `Kategorien` an.
 - `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
 
 ## Bewusst weggelassen

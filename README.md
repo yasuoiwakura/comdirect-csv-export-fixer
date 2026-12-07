@@ -34,12 +34,14 @@ Ergebnisse:
 - `localdata\export_fixed.csv` – Semikolon, Datum als ISO `YYYY-MM-DD`
 - `localdata\export_fixed.xlsx` – echte Datums- und Zahlenzellen
 
-Die XLSX enthält zwei Sheets:
+Die XLSX enthält drei Sheets:
 
-- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`), leerer Spalte `Kategorie`,
-  numerischem Betrag in Euro-Anzeige (`... €`) und Zeilenumbruch im
+- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`), Spalte `Kategorie` mit
+  Dropdown, numerischem Betrag in Euro-Anzeige (`... €`) und Zeilenumbruch im
   `Verwendungszweck`
 - `Pivot`: aggregiert nach `Name`, mit `Summe Betrag` in Euro-Anzeige und
   `# TX` (Anzahl der Umsätze), sortiert, mit Gesamtzeile
+- `Kategorien`: editierbare Liste für das Dropdown in `Daten!D2:D154`
 
-Die Originaldatei wird nicht verändert. Benötigt Python 3.10+ und `openpyxl`.
+Die CSV kann keine Datenüberprüfung enthalten. Die Originaldatei wird nicht
+verändert. Benötigt Python 3.10+ und `openpyxl`.

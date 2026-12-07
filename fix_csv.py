@@ -24,6 +24,8 @@ try:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
     from openpyxl.utils import get_column_letter
+    from openpyxl.workbook.defined_name import DefinedName
+    from openpyxl.worksheet.datavalidation import DataValidation
 except ImportError as exc:
     raise SystemExit(
         "openpyxl fehlt. Bitte im Projektordner ausführen:\n"
@@ -33,6 +35,18 @@ except ImportError as exc:
 
 SUFFIX = "_fixed"
 EURO_FORMAT = '#,##0.00 "€"'
+KATEGORIEN = (
+    "Arzt",
+    "Energie",
+    "Kommunikation",
+    "Miete/BK",
+    "Spende",
+    "Steuerberater",
+    "Versicherung",
+    "Zinsen",
+    "_Privat",
+    "_andere",
+)
 OUTPUT_HEADER = [
     "Buchungstag",
     "Wertstellung (Valuta)",
@@ -259,6 +273,38 @@ def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
     pivot_sheet.column_dimensions["A"].width = 34
     pivot_sheet.column_dimensions["B"].width = 16
     pivot_sheet.column_dimensions["C"].width = 10
+
+    categories_sheet = workbook.create_sheet("Kategorien")
+    categories_sheet.append(["Kategorie"])
+    for category in KATEGORIEN:
+        categories_sheet.append([category])
+    for cell in categories_sheet[1]:
+        cell.font = header_font
+    categories_sheet.freeze_panes = "A2"
+    categories_sheet.column_dimensions["A"].width = 24
+
+    workbook.defined_names.add(
+        DefinedName(
+            "KategorieListe",
+            attr_text=(
+                "OFFSET(Kategorien!$A$2,0,0,"
+                "COUNTA(Kategorien!$A:$A)-1,1)"
+            ),
+        )
+    )
+    category_validation = DataValidation(
+        type="list",
+        formula1="KategorieListe",
+        allow_blank=True,
+        showErrorMessage=True,
+        errorTitle="Ungültige Kategorie",
+        error="Bitte einen Wert aus der Liste wählen.",
+        showInputMessage=True,
+        promptTitle="Kategorie",
+        prompt="Kategorie auswählen oder im Sheet Kategorien ergänzen.",
+    )
+    data_sheet.add_data_validation(category_validation)
+    category_validation.add(f"D2:D{data_sheet.max_row}")
 
     fd, temporary_path = tempfile.mkstemp(
         prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
