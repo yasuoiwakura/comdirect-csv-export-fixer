@@ -2,7 +2,18 @@
 
 comdirect-CSV-Exporte nutzen eine einzige Spalte für mehrere Werte. Dieses
 Skript teilt `Buchungstext` in `Name`, `Verwendungszweck`, `IBAN` und `BIC` auf
-und schreibt eine saubere CSV daneben.
+und schreibt eine saubere CSV sowie eine XLSX daneben.
+
+## Setup
+
+Einmalig im Projektordner:
+
+```bat
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+`fix-csv.bat` nutzt `.venv` automatisch, sofern vorhanden.
 
 ## Nutzung
 
@@ -15,19 +26,18 @@ fix-csv.bat "localdata\export.csv"
 Alternativ direkt mit Python:
 
 ```bat
-python fix_csv.py "localdata\export.csv"
+.venv\Scripts\python fix_csv.py "localdata\export.csv"
 ```
 
-Ergebnis: `localdata\export_fixed.csv`
+Ergebnisse:
 
-Ausgabespalten:
+- `localdata\export_fixed.csv` – Semikolon, Datum als ISO `YYYY-MM-DD`
+- `localdata\export_fixed.xlsx` – echte Datums- und Zahlenzellen
 
-```text
-Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz in EUR
-```
+Die XLSX enthält zwei Sheets:
 
-Die Datumsspalten werden als ISO 8601 (`YYYY-MM-DD`) ausgegeben, z. B.
-`2025-12-31`.
+- `Daten`: Umsätze mit Excel-Datum (`TT.MM.JJJJ`) und numerischem Betrag
+- `Pivot`: aggregiert nach `Name` und `Verwendungszweck`, Summe Betrag,
+  sortiert, mit Gesamtzeile
 
-Die Originaldatei wird nicht verändert. Es werden keine externen Pakete und
-kein `.venv` benötigt (Python 3.10+).
+Die Originaldatei wird nicht verändert. Benötigt Python 3.10+ und `openpyxl`.

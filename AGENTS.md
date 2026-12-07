@@ -13,5 +13,6 @@
   echten Dateinamen, Kontonummern, Namen, IBANs, BICs oder Beträge. Beispiele
   sind generisch (`export.csv`).
 - Standardbibliothek zuerst. `.venv` und externe Pakete nur nach Freigabe.
+  Freigegeben ist `openpyxl` für die XLSX-Ausgabe.
 - Windows/CMD ist die Zielplattform; Pfade mit Leerzeichen müssen funktionieren.
 - `SPEC.md` ist die kurze Source of Truth. Erst Spec ändern, dann Code.

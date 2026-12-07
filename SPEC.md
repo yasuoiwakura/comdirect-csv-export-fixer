@@ -28,6 +28,14 @@ Buchungstag;Wertstellung (Valuta);Vorgang;Name;Verwendungszweck;IBAN;BIC;Umsatz 
 
 Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
 
+Zusätzlich entsteht `<basename>_fixed.xlsx` mit zwei Sheets:
+
+- `Daten`: echte Datums- und Zahlenzellen, Datum angezeigt als `TT.MM.JJJJ`,
+  Betrag als Zahl mit `#,##0.00`.
+- `Pivot`: aggregiert nach `Name` und dann `Verwendungszweck`, Summe Betrag,
+  sortiert, mit Gesamtzeile. Es ist eine statische Aggregation als Werte, keine
+  interaktive Excel-PivotTable.
+
 ## Regeln
 
 - **R1** Nur Datenzeilen mit gültigem `Buchungstag` werden übernommen.
@@ -37,14 +45,18 @@ Datumsformat: ISO 8601 (`YYYY-MM-DD`), z. B. `2025-12-31`.
 - **R5** `Buchungstag` und `Wertstellung` werden von `TT.MM.JJJJ` nach
   `YYYY-MM-DD` konvertiert. Beträge bleiben unverändert.
 - **R6** Die Eingabedatei wird niemals überschrieben; geschrieben wird atomar.
-- **R7** Keine externen Python-Pakete, kein `.venv` nötig.
+- **R7** Für die XLSX-Ausgabe wird `openpyxl` aus `.venv` verwendet. Die
+  CSV-Erzeugung selbst benötigt nur die Standardbibliothek.
+- **R8** Bei jedem Lauf werden CSV und XLSX gemeinsam erzeugt.
 
 ## Akzeptanz
 
 - Eine Testdatei mit Vorspann und gemischten Umsätzen wird vollständig
   verarbeitet; keine Datenzeile geht verloren.
-- Datumsreihenfolge, Vorgänge, Beträge und Summe bleiben identisch; die Daten
-  liegen als ISO-Datum vor.
+- Datumsreihenfolge, Vorgänge, Beträge und Summe bleiben identisch; die CSV
+  enthält ISO-Datumswerte.
+- Die XLSX enthält echte Datums- und Zahlenzellen; die Pivot-Summen stimmen mit
+  der Gesamtsumme überein.
 - `fix-csv.bat` verarbeitet per Drag-and-drop eine oder mehrere `.csv`-Dateien.
 
 ## Bewusst weggelassen

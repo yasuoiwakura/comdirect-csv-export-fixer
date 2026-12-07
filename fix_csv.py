@@ -1,9 +1,10 @@
 """comdirect CSV export fixer (MVP).
 
-Reads a comdirect CSV export and writes a clean copy next to it. The combined
-``Buchungstext`` column is split into name, purpose, IBAN and BIC, and dates are
-written as ISO 8601 (YYYY-MM-DD). The original file is never modified. No
-external dependencies.
+Reads a comdirect CSV export and writes a clean CSV plus an XLSX next to it.
+The combined ``Buchungstext`` column is split into name, purpose, IBAN and BIC.
+The CSV uses ISO dates; the XLSX contains real date and number cells and a
+second sheet with an aggregated pivot summary. The original file is never
+modified.
 """
 
 from __future__ import annotations
@@ -15,8 +16,20 @@ import os
 import re
 import sys
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
+
+try:
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    from openpyxl.utils import get_column_letter
+except ImportError as exc:
+    raise SystemExit(
+        "openpyxl fehlt. Bitte im Projektordner ausführen:\n"
+        "  python -m venv .venv\n"
+        "  .venv\\Scripts\\python -m pip install -r requirements.txt"
+    ) from exc
 
 SUFFIX = "_fixed"
 OUTPUT_HEADER = [
@@ -67,6 +80,16 @@ def _to_iso_date(value: str) -> str:
         return datetime.strptime(text, "%d.%m.%Y").date().isoformat()
     except ValueError:
         raise ValueError(f"Ungültiges Datum: {text!r}") from None
+
+
+def _parse_amount(value: str) -> Decimal:
+    text = value.strip().replace(" ", "")
+    if not text:
+        raise ValueError("Betrag fehlt")
+    try:
+        return Decimal(text.replace(".", "").replace(",", "."))
+    except InvalidOperation:
+        raise ValueError(f"Ungültiger Betrag: {value!r}") from None
 
 
 def split_buchungstext(value: str) -> tuple[str, str, str, str]:
@@ -149,6 +172,87 @@ def write_export(input_path: Path, rows: list[list[str]], encoding: str) -> Path
     return output_path
 
 
+def write_xlsx(path: Path, rows: list[list[str]]) -> Path:
+    workbook = Workbook()
+    data_sheet = workbook.active
+    data_sheet.title = "Daten"
+    data_sheet.append(OUTPUT_HEADER)
+
+    for row in rows:
+        data_sheet.append(
+            [
+                date.fromisoformat(row[0]),
+                date.fromisoformat(row[1]) if row[1] else None,
+                row[2],
+                row[3],
+                row[4],
+                row[5],
+                row[6],
+                float(_parse_amount(row[7])),
+            ]
+        )
+
+    header_font = Font(bold=True)
+    for cell in data_sheet[1]:
+        cell.font = header_font
+    data_sheet.freeze_panes = "A2"
+    data_sheet.auto_filter.ref = data_sheet.dimensions
+    for cells in data_sheet.iter_rows(min_row=2, max_col=8):
+        cells[0].number_format = "DD.MM.YYYY"
+        cells[1].number_format = "DD.MM.YYYY"
+        cells[7].number_format = "#,##0.00"
+    for index, width in enumerate((12, 12, 24, 34, 60, 26, 14, 14), start=1):
+        data_sheet.column_dimensions[get_column_letter(index)].width = width
+
+    totals: dict[tuple[str, str], Decimal] = {}
+    for row in rows:
+        key = (row[3], row[4])
+        totals[key] = totals.get(key, Decimal("0")) + _parse_amount(row[7])
+
+    pivot_sheet = workbook.create_sheet("Pivot")
+    pivot_sheet.append(["Name", "Verwendungszweck", "Summe Betrag"])
+    for cell in pivot_sheet[1]:
+        cell.font = header_font
+
+    for (name, purpose), total in sorted(
+        totals.items(),
+        key=lambda item: (item[0][0].casefold(), item[0][1].casefold()),
+    ):
+        pivot_sheet.append([name, purpose, float(total)])
+
+    last_data_row = 1 + len(totals)
+    total_row = last_data_row + 1
+    pivot_sheet.append(["Gesamt", "", float(sum(totals.values(), Decimal("0")))])
+    for cell in pivot_sheet[total_row]:
+        cell.font = header_font
+
+    pivot_sheet.freeze_panes = "A2"
+    pivot_sheet.auto_filter.ref = f"A1:C{last_data_row}"
+    for cells in pivot_sheet.iter_rows(
+        min_row=2, max_row=last_data_row, min_col=3, max_col=3
+    ):
+        cells[0].number_format = "#,##0.00"
+    pivot_sheet.cell(row=total_row, column=3).number_format = "#,##0.00"
+    pivot_sheet.column_dimensions["A"].width = 34
+    pivot_sheet.column_dimensions["B"].width = 70
+    pivot_sheet.column_dimensions["C"].width = 16
+
+    fd, temporary_path = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    os.close(fd)
+    try:
+        workbook.save(temporary_path)
+        os.replace(temporary_path, path)
+    except BaseException:
+        try:
+            os.unlink(temporary_path)
+        except OSError:
+            pass
+        raise
+    return path
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print("Aufruf: fix_csv.py DATEI.csv [weitere.csv ...]", file=sys.stderr)
@@ -161,12 +265,16 @@ def main(argv: list[str]) -> int:
             if path.suffix.casefold() != ".csv":
                 raise ValueError("Nur .csv-Dateien werden verarbeitet")
             rows, encoding = read_export(path)
-            output_path = write_export(path, rows, encoding)
+            csv_path = write_export(path, rows, encoding)
+            xlsx_path = write_xlsx(csv_path.with_suffix(".xlsx"), rows)
         except (OSError, ValueError, csv.Error, UnicodeError) as exc:
             print(f"FEHLER {path}: {exc}", file=sys.stderr)
             failures += 1
         else:
-            print(f"OK  {path} -> {output_path} ({len(rows)} Zeilen)")
+            print(
+                f"OK  {path} -> {csv_path}, {xlsx_path} "
+                f"({len(rows)} Zeilen)"
+            )
 
     return 1 if failures else 0
 
